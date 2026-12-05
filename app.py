@@ -17,6 +17,8 @@ if not hasattr(np, "object"):
 import streamlit as st
 import pandas as pd
 
+print("STEP 1: Imports OK", flush=True)
+
 try:
     st.set_page_config(
         page_title="Football Referee Analysis",
@@ -174,6 +176,7 @@ def update_master_csv():
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
 
+    print("STEP 4: Starting download", flush=True)
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
@@ -235,9 +238,12 @@ def update_master_csv():
         df_new["Date"], errors="coerce", dayfirst=True
     ).dt.strftime("%Y-%m-%d")
     df_new = df_new.dropna(subset=["Date"])
+    print("STEP 5: Download and concat complete", flush=True)
 
     if os.path.exists("english_football_master.csv"):
+        print("STEP 2A: Loading df_existing (unfiltered)", flush=True)
         df_existing = pd.read_csv("english_football_master.csv")
+        print("STEP 3A: df_existing loaded", flush=True)
         df_existing["Date"] = pd.to_datetime(
             df_existing["Date"], errors="coerce", dayfirst=True
         ).dt.strftime("%Y-%m-%d")
@@ -289,10 +295,13 @@ def load_data(cache_buster):
             "HR",
             "AR",
         ]
+        print("STEP 2B: Loading df for display", flush=True)
         df = pd.read_csv(
             "english_football_master.csv",
             usecols=lambda c: c in needed_cols,
         )
+        print("STEP 3B: df for display loaded", flush=True)
+
         df["Date"] = pd.to_datetime(df["Date"], errors="coerce", dayfirst=True)
         df = df.dropna(subset=["Date"])
         df["Year"] = df["Date"].dt.year
