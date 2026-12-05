@@ -182,32 +182,43 @@ def update_master_csv():
         "Accept": "text/csv,text/plain,*/*",
     }
 
+    # Keep only the columns your referee analysis uses (adjust if you use FTHG, FTAG, FTR, HS, AS, HST, AST, HC, AC, etc.)
+    keep_cols = {
+        "Date",
+        "HomeTeam",
+        "AwayTeam",
+        "Referee",
+        "FTHG",
+        "FTAG",
+        "FTR",
+        "HF",
+        "AF",
+        "HY",
+        "AY",
+        "HR",
+        "AR",
+    }
+
     for s in seasons:
-        for d in divs:
-            for protocol in ["https", "http"]:
-                url = f"{protocol}://www.football-data.co.uk/mmz4281/{s}/{d}.csv"
-                try:
-                    req = urllib.request.Request(url, headers=headers)
-                    with urllib.request.urlopen(
-                        req, context=ctx, timeout=10
-                    ) as response:
-                        raw_csv = response.read().decode("latin1")
-                        df_temp = pd.read_csv(io.StringIO(raw_csv))
-                        if (
-                            not df_temp.empty
-                            and "Date" in df_temp.columns
-                            and "Referee" in df_temp.columns
-                        ):
-                            df_temp = df_temp.assign(Div=d)
-                            new_frames.append(df_temp)
-                            break
-                except Exception as e:
-                    last_error = f"{type(e).__name__}: {str(e)}"
-                    continue
-
-    if not new_frames:
-        return False, f"Download failed. Exact reason: {last_error}"
-
+      for d in divs:
+        url = f"https://football-data.co.uk{s}/{d}.csv"
+        try:
+          req = urllib.request.Request(url, headers=headers)
+          with urllib.request.urlopen(req, context=ctx, timeout=10) as response:
+            raw_csv = response.read().decode("latin1")
+            # Only parse columns present in keep_cols to prevent massive memory bloat
+            df_temp = pd.read_csv(
+                io.StringIO(raw_csv), usecols=lambda c: c in keep_cols
+            )
+            if (
+                not df_temp.empty
+                and {"Date", "Referee"}.issubset(df_temp.columns)
+            ):
+              df_temp["Div"] = d
+              new_frames.append(df_temp)
+        except Exception as e:
+          last_error = f"{type(e).__name__}: {str(e)}"
+          continue
     df_new = pd.concat(new_frames, ignore_index=True)
     df_new = df_new.dropna(subset=["Date", "HomeTeam", "AwayTeam"])
 
