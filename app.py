@@ -249,7 +249,7 @@ def update_master_csv():
 
     if os.path.exists("english_football_master.csv"):
         print("STEP 2A: Loading df_existing (unfiltered)", flush=True)
-        df_existing = pd.read_csv("english_football_master.csv")
+        df_existing = pd.read_csv "english_football_master.csv", usecols=lambda c: c in keep_cols)
         print("STEP 3A: df_existing loaded", flush=True)
         df_existing["Date"] = pd.to_datetime(
             df_existing["Date"], errors="coerce", dayfirst=True
