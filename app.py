@@ -71,7 +71,9 @@ def lookup_referee_wikipedia(standardized_name, ctx):
     surname = " ".join(parts[1:])
 
     query = urllib.parse.quote(f'"{surname}" "football referee" England')
-    url = f"https://wikipedia.org{query}&format=json&srlimit=5"
+    url = ("https://wikipedia.org" f"?action=query&list=search&srsearch={query}&format=json&srlimit=5"
+)
+
     headers = {"User-Agent": "FootballRefereeLookupBot/1.0 (Local Streamlit App)"}
 
     try:
@@ -204,7 +206,8 @@ def update_master_csv():
 
     for s in seasons:
       for d in divs:
-        url = f"https://football-data.co.uk{s}/{d}.csv"
+        url = ("https://football-data.co.uk"f"/mmz4281/{s}/{d}.csv")
+
         try:
           req = urllib.request.Request(url, headers=headers)
           with urllib.request.urlopen(req, context=ctx, timeout=10) as response:
@@ -222,6 +225,10 @@ def update_master_csv():
         except Exception as e:
           last_error = f"{type(e).__name__}: {str(e)}"
           continue
+
+            if not new_frames:
+              return False, f"Download failed. Exact reason: {last_error}"
+
     df_new = pd.concat(new_frames, ignore_index=True)
     df_new = df_new.dropna(subset=["Date", "HomeTeam", "AwayTeam"])
 
