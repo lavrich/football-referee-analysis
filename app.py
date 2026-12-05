@@ -198,7 +198,7 @@ def update_master_csv():
                             and "Date" in df_temp.columns
                             and "Referee" in df_temp.columns
                         ):
-                            df_temp["Div"] = d
+                            df_temp = df_temp.assign(Div=d)
                             new_frames.append(df_temp)
                             break
                 except Exception as e:
