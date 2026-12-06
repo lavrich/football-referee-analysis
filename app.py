@@ -71,8 +71,12 @@ def lookup_referee_wikipedia(standardized_name, ctx):
     surname = " ".join(parts[1:])
 
     query = urllib.parse.quote(f'"{surname}" "football referee" England')
-    url = ("https://wikipedia.org" f"?action=query&list=search&srsearch={query}&format=json&srlimit=5"
-)
+    base_host = "en.wikipedia.org"
+    api_path = "/w/api.php"
+    url = (
+        f"https://{base_host}{api_path}"
+        f"?action=query&list=search&srsearch={query}&format=json&srlimit=5"
+    )
 
     headers = {"User-Agent": "FootballRefereeLookupBot/1.0 (Local Streamlit App)"}
 
@@ -226,8 +230,8 @@ def update_master_csv():
           last_error = f"{type(e).__name__}: {str(e)}"
           continue
 
-            if not new_frames:
-              return False, f"Download failed. Exact reason: {last_error}"
+    if not new_frames:
+      return False, f"Download failed. Exact reason: {last_error}"
 
     df_new = pd.concat(new_frames, ignore_index=True)
     df_new = df_new.dropna(subset=["Date", "HomeTeam", "AwayTeam"])
@@ -249,7 +253,7 @@ def update_master_csv():
 
     if os.path.exists("english_football_master.csv"):
         print("STEP 2A: Loading df_existing (unfiltered)", flush=True)
-        df_existing = pd.read_csv "english_football_master.csv", usecols=lambda c: c in keep_cols)
+        df_existing = pd.read_csv ("english_football_master.csv", usecols=lambda c: c in keep_cols)
         print("STEP 3A: df_existing loaded", flush=True)
         df_existing["Date"] = pd.to_datetime(
             df_existing["Date"], errors="coerce", dayfirst=True
